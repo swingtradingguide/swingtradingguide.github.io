@@ -98,6 +98,13 @@ details[open] summary::after{transform:rotate(45deg)}
 details p{color:var(--slate);margin-top:12px;font-size:15.5px;max-width:700px}
 
 /* final + footer */
+/* TradingView free embed (official script from tradingview.com/widget; their branding line is their condition) */
+.tvw-tape{min-height:46px;border-bottom:1px solid #E3EEF0;background:#fff}
+.tvw-mini{padding:8px 0 0}
+.tvw-mini .tv-card{max-width:560px;margin:0 auto;border:1px solid #E3EEF0;border-radius:14px;background:#fff;padding:10px 10px 4px}
+.tvw-mini .tv-card .eyebrow{display:block;text-align:center;margin:4px 0 6px}
+.tradingview-widget-copyright{font:12px/1.6 Inter,system-ui,sans-serif;color:#7A8A96;text-align:center;padding:2px 0 4px}
+.tradingview-widget-copyright a{color:#2E8B98;text-decoration:none}
 .final{text-align:center;padding:64px 0 56px;background:radial-gradient(600px 260px at 50% 45%,rgba(46,139,152,.12),transparent 70%)}
 .sec-head.center{max-width:900px;margin-left:auto;margin-right:auto}
 .final .lead{max-width:680px;margin-left:auto;margin-right:auto}
@@ -329,6 +336,7 @@ h1 em,h2 em,h3 em,.lead em{font-style:normal}
 </svg>
 
 
+<div class="tvw tvw-tape" id="tvTape" hidden></div>
 <header class="hero2" id="top">
     <div class="lockup" id="lockup">
       <div class="lk-sky" id="lkSky" aria-hidden="true"><svg class="lk-orbits" id="lkOrb"></svg></div>
@@ -475,6 +483,10 @@ h1 em,h2 em,h3 em,.lead em{font-style:normal}
   </div>
 </section>
 
+<section class="tvw tvw-mini" id="tvMini" hidden>
+  <div class="wrap"><div class="tv-card"><span class="eyebrow">Sensex, last 12 months</span><div id="tvMiniSlot"></div></div></div>
+</section>
+
 <section id="faq" style="padding-top:60px">
   <div class="wrap">
     <div class="sec-head center reveal" style="text-align:center">
@@ -591,6 +603,34 @@ h1 em,h2 em,h3 em,.lead em{font-style:normal}
     var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ stgTrack('ViewContent', {content_name: en.target.id}); io.unobserve(en.target); } }); }, {threshold: .4});
     ['cycle', 'tool', 'proof', 'day', 'free', 'faq'].forEach(function(id){ var el = document.getElementById(id); if(el) io.observe(el); });
   });
+})();
+</script>
+<script>
+/* TradingView free embed: one of two options, chosen in config.js marketWidget or ?widget= for preview. Uses TradingView's
+   official embed scripts unchanged (s3.tradingview.com/external-embedding); the copyright link is required by them. */
+(function(){
+  var C = window.STG_CONFIG || {};
+  var pick = (new URLSearchParams(location.search).get('widget') || C.marketWidget || '').toLowerCase();
+  var SRC = 'https://s3.tradingview.com/external-embedding/embed-widget-';
+  function embed(slot, name, cfg){
+    var box = document.createElement('div'); box.className = 'tradingview-widget-container';
+    box.innerHTML = '<div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" rel="noopener nofollow" target="_blank"><span class="blue-text">Track all markets on TradingView</span></a></div>';
+    var s = document.createElement('script'); s.type = 'text/javascript'; s.async = true; s.src = SRC + name + '.js';
+    s.text = JSON.stringify(cfg); box.appendChild(s); slot.appendChild(box);
+  }
+  if(pick === 'tape' || pick === 'both'){
+    var t = document.getElementById('tvTape'); t.hidden = false;
+    embed(t, 'ticker-tape', {symbols: [
+      /* NSE symbols (Nifty 50, Bank Nifty, Nifty IT) show "Permission denied" in TradingView's free widgets (checked 9 Dec 2026), so BSE stands in */
+      {proName: 'BSE:SENSEX', title: 'Sensex'}, {proName: 'BSE:BSE100', title: 'BSE 100'},
+      {proName: 'FX_IDC:USDINR', title: 'USD/INR'}, {proName: 'TVC:GOLD', title: 'Gold'}],
+      showSymbolLogo: true, isTransparent: true, displayMode: 'compact', colorTheme: 'light', locale: 'en'});
+  }
+  if(pick === 'mini' || pick === 'both'){
+    var m = document.getElementById('tvMini'); m.hidden = false;
+    embed(document.getElementById('tvMiniSlot'), 'mini-symbol-overview', {symbol: 'BSE:SENSEX', width: '100%', height: 220,
+      locale: 'en', dateRange: '12M', colorTheme: 'light', isTransparent: true, autosize: false, largeChartUrl: '', chartOnly: false, noTimeScale: false});
+  }
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

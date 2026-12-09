@@ -5,6 +5,7 @@ window.STG_CONFIG = {
   whatsappChannel: "https://whatsapp.com/channel/0029VbE4NV7A89Mjhakz8Y45",                        // paste the WhatsApp Channel invite link here
   metaPixelId: "2482065458990092",            // Meta dataset "STG Landing" (Events Manager)
   clarityId: "ze1p6wrgdy",                              // Microsoft Clarity project ID; empty = Clarity off
+  marketWidget: "both",                      // TradingView free embed (his pick 9 Dec 2026: both): "both", "tape" (ticker tape at the top), "mini" (Sensex mini chart; NSE symbols are denied in free widgets); empty = off. Preview: ?widget=both|tape|mini
   youtube: "https://www.youtube.com/@SwingTradingGuideIN",
   instagram: "https://www.instagram.com/swing_trading._.guide/",
   formEndpoint: "https://script.google.com/macros/s/AKfycbzdmoKSrmfVFQouothzSM2_MHpGsePF-bRV5QVdzBMKBb9Zs0Lm5sOqCmyynPLe0ZgwHw/exec",                           // Apps Script web app /exec URL (see apps-script/Code.gs)
