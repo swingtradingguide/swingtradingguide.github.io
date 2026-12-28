@@ -156,10 +156,8 @@ footer a:hover{color:var(--teal)}
 .hstory{position:relative;width:100%;margin-top:26px;overflow:hidden;background:#F4F7FB}
 .hero2-solo{text-align:center;max-width:1160px;margin:0 auto}.hero2-solo .lead{max-width:760px}
 @media (min-width:761px){.hero2 .lockup{height:clamp(300px,42vh,460px)}}.hero2-solo .hero-cta,.hero2-solo .ticks{justify-content:center}.hero2-solo .lead{margin-left:auto;margin-right:auto}
-.hsound{position:absolute;right:2%;top:4%;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:10px 20px;border:0;border-radius:99px;background:#141E3C;color:#fff;font:700 16px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 14px 28px -14px rgba(20,30,60,.7)}
-.hsound:hover{background:#16857F}.hsound:focus-visible{outline:3px solid #35B5A5;outline-offset:3px}.hsound svg{width:22px;height:22px}.hsound .on,.hsound[aria-pressed=true] .off{display:none}.hsound[aria-pressed=true] .on{display:inline}
-@media (max-width:760px){.hstory{margin-top:18px;padding-bottom:62px}.hsound{top:auto;bottom:8px;right:50%;transform:translateX(50%)}}
-.hstory video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+@media (max-width:760px){.hstory{margin-top:18px}}
+.hstory video{cursor:pointer;display:block;width:100%;height:auto;aspect-ratio:16/9}
 #tool3d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
 .stage .flat{position:absolute;inset:6% 4%;width:92%;height:auto;border-radius:18px;box-shadow:var(--shadow);display:none}
 .no3d .stage .flat{display:block}.no3d #tool3d{display:none}
@@ -414,11 +412,10 @@ h1 em,h2 em,h3 em,.lead em{font-style:normal}
     </div>
   </div>
   <div class="hstory">
-    <video id="heroFilm" autoplay muted loop playsinline preload="metadata" poster="assets/screener-film-poster.jpg?v=6" width="1920" height="1080" aria-label="A 75 second film of the screener with an English voiceover and on-screen captions: Uptrend and Downtrend, the three setups, a Reversal card, stock grades, sector strength, universe filters, search and the calendar. Education only, not investment advice.">
+    <video id="heroFilm" autoplay muted loop playsinline preload="metadata" poster="assets/screener-film-poster.jpg?v=6" width="1920" height="1080" aria-label="A 75 second film of the screener with an English voiceover and on-screen captions: Uptrend and Downtrend, the three setups, a Reversal card, stock grades, sector strength, universe filters, search and the calendar. Education only, not investment advice. Tap the film to silence it or bring the sound back." tabindex="0">
       <source src="assets/screener-film-720.mp4?v=6" type="video/mp4" media="(max-width: 760px)">
       <source src="assets/screener-film.mp4?v=6" type="video/mp4">
     </video>
-    <button class="hsound" id="heroSound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.6 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Play with sound</span></button>
   </div>
 </header>
 
@@ -760,11 +757,20 @@ h1 em,h2 em,h3 em,.lead em{font-style:normal}
   new IntersectionObserver(function(es){ cvis = es[0].isIntersecting; }, {threshold:.3}).observe(document.getElementById('cyc'));
   setInterval(function(){ if(!cvis) return; cyc[ci].classList.remove('on'); ci = (ci + 1) % cyc.length; cyc[ci].classList.add('on'); }, 2600);
 
-  // hero video: no autoplay for reduced motion
-  (function(){ var v = document.getElementById('heroFilm'), b = document.getElementById('heroSound'); if(!v || !b) return; var t = b.querySelector('span');
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); }
-    function show(on){ b.setAttribute('aria-pressed', on); t.textContent = on ? 'Mute' : 'Play with sound'; }
-    b.addEventListener('click', function(){ if(v.muted){ v.muted = false; v.volume = 1; v.currentTime = 0; v.play(); show(true); } else { v.muted = true; show(false); } }); })();
+  // hero film: sound is the default. Browsers block sound until the visitor taps, clicks or presses a key once, so it plays silently until then,
+  // then starts from the beginning with the voice. Silent when scrolled away or when the tab is hidden. A tap on the film itself silences it or brings the sound back.
+  (function(){ var v = document.getElementById('heroFilm'); if(!v) return;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); v.muted = false; v.controls = true; return; }
+    var seen = false, off = false, first = true, tried = false, touched = false;
+    function quiet(){ v.muted = true; if(v.paused) v.play().catch(function(){}); }
+    function loud(){ if(off || !seen || document.hidden || !v.muted) return; if(!touched){ if(tried) return; tried = true; }
+      v.muted = false; v.volume = 1; var p = v.play();
+      (p || Promise.resolve()).then(function(){ setTimeout(function(){ if(v.paused) quiet(); else if(first && !v.muted){ first = false; v.currentTime = 0; } }, 60); }).catch(quiet); }
+    function toggle(){ touched = true; if(v.muted){ off = false; loud(); } else { off = true; quiet(); } }
+    document.addEventListener('click', function(e){ if(e.target === v) return toggle(); touched = true; if(!(e.target.closest && e.target.closest('a[href]'))) loud(); }, true);
+    document.addEventListener('keydown', function(e){ if(e.target === v && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); return toggle(); } if(e.key !== 'Escape' && e.key !== 'Tab'){ touched = true; loud(); } }, true);
+    document.addEventListener('visibilitychange', function(){ if(document.hidden) quiet(); else loud(); });
+    new IntersectionObserver(function(es){ seen = es[es.length - 1].intersectionRatio >= .35; if(seen) loud(); else quiet(); }, {threshold: [0, .35, .6]}).observe(v); })();
 
   // rotating headline word
   (function(){
