@@ -157,7 +157,12 @@ footer a:hover{color:var(--teal)}
 .hero2-solo{text-align:center;max-width:1160px;margin:0 auto}.hero2-solo .lead{max-width:760px}
 @media (min-width:761px){.hero2 .lockup{height:clamp(300px,42vh,460px)}}.hero2-solo .hero-cta,.hero2-solo .ticks{justify-content:center}.hero2-solo .lead{margin-left:auto;margin-right:auto}
 @media (max-width:760px){.hstory{margin-top:18px}}
-.hstory video{cursor:pointer;display:block;width:100%;height:auto;aspect-ratio:16/9}
+.hstory video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.filmgo{position:absolute;inset:0;z-index:2;display:grid;place-items:end center;width:100%;padding:0 0 5.5%;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.filmgo[hidden]{display:none}
+.filmgo span{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;background:#1B2A5C;color:#fff;box-shadow:0 14px 34px -12px rgba(22,32,63,.7)}
+.filmgo svg{width:42px;height:42px;margin-left:6px}
+@media (max-width:760px){.filmgo span{width:68px;height:68px}.filmgo svg{width:30px;height:30px;margin-left:4px}}
 #tool3d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
 .stage .flat{position:absolute;inset:6% 4%;width:92%;height:auto;border-radius:18px;box-shadow:var(--shadow);display:none}
 .no3d .stage .flat{display:block}.no3d #tool3d{display:none}
@@ -412,10 +417,11 @@ h1 em,h2 em,h3 em,.lead em{font-style:normal}
     </div>
   </div>
   <div class="hstory">
-    <video id="heroFilm" autoplay muted loop playsinline preload="metadata" poster="assets/screener-film-poster.jpg?v=6" width="1920" height="1080" aria-label="A 75 second film of the screener with an English voiceover and on-screen captions: Uptrend and Downtrend, the three setups, a Reversal card, stock grades, sector strength, universe filters, search and the calendar. Education only, not investment advice. Tap the film to silence it or bring the sound back." tabindex="0">
+    <video id="heroFilm" loop playsinline preload="metadata" poster="assets/screener-film-poster.jpg?v=6" width="1920" height="1080" aria-label="A 75 second film of the screener with an English voiceover and on-screen captions: Uptrend and Downtrend, the three setups, a Reversal card, stock grades, sector strength, universe filters, search and the calendar. Education only, not investment advice.">
       <source src="assets/screener-film-720.mp4?v=6" type="video/mp4" media="(max-width: 760px)">
       <source src="assets/screener-film.mp4?v=6" type="video/mp4">
     </video>
+    <button type="button" class="filmgo" id="filmGo" aria-label="Play the film with sound"><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></button>
   </div>
 </header>
 
@@ -757,20 +763,26 @@ h1 em,h2 em,h3 em,.lead em{font-style:normal}
   new IntersectionObserver(function(es){ cvis = es[0].isIntersecting; }, {threshold:.3}).observe(document.getElementById('cyc'));
   setInterval(function(){ if(!cvis) return; cyc[ci].classList.remove('on'); ci = (ci + 1) % cyc.length; cyc[ci].classList.add('on'); }, 2600);
 
-  // hero film: sound is the default. Browsers block sound until the visitor taps, clicks or presses a key once, so it plays silently until then,
-  // then starts from the beginning with the voice. Silent when scrolled away or when the tab is hidden. A tap on the film itself silences it or brings the sound back.
-  (function(){ var v = document.getElementById('heroFilm'); if(!v) return;
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){ v.removeAttribute('autoplay'); v.pause(); v.muted = false; v.controls = true; return; }
-    var seen = false, off = false, first = true, tried = false, touched = false;
-    function quiet(){ v.muted = true; if(v.paused) v.play().catch(function(){}); }
-    function loud(){ if(off || !seen || document.hidden || !v.muted) return; if(!touched){ if(tried) return; tried = true; }
-      v.muted = false; v.volume = 1; var p = v.play();
-      (p || Promise.resolve()).then(function(){ setTimeout(function(){ if(v.paused) quiet(); else if(first && !v.muted){ first = false; v.currentTime = 0; } }, 60); }).catch(quiet); }
-    function toggle(){ touched = true; if(v.muted){ off = false; loud(); } else { off = true; quiet(); } }
-    document.addEventListener('click', function(e){ if(e.target === v) return toggle(); touched = true; if(!(e.target.closest && e.target.closest('a[href]'))) loud(); }, true);
-    document.addEventListener('keydown', function(e){ if(e.target === v && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); return toggle(); } if(e.key !== 'Escape' && e.key !== 'Tab'){ touched = true; loud(); } }, true);
-    document.addEventListener('visibilitychange', function(){ if(document.hidden) quiet(); else loud(); });
-    new IntersectionObserver(function(es){ seen = es[es.length - 1].intersectionRatio >= .35; if(seen) loud(); else quiet(); }, {threshold: [0, .35, .6]}).observe(v); })();
+  // hero film: it only ever plays with sound, and there is no mute option (30 Dec 2026). It tries to start by itself; browsers refuse sound
+  // until the visitor taps, clicks or presses a key once, so until then the still picture shows a play button and the first tap anywhere starts the
+  // film. It pauses when scrolled away or when the tab is hidden, and goes on with sound when it is back in view.
+  (function(){ var v = document.getElementById('heroFilm'), b = document.getElementById('filmGo'); if(!v || !b) return;
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false, sx = 0, sy = 0;
+    function cue(){ b.hidden = !v.paused; }
+    v.addEventListener('play', cue); v.addEventListener('pause', cue);
+    function go(){ if(!seen || document.hidden || !v.paused) return; v.muted = false; v.volume = 1; var p = v.play(); if(p) p.catch(cue); }
+    // first tap while the film is off screen: play and pause at once, so the phone allows sound when the film scrolls into view
+    function tap(){ calm = false; if(seen) return go(); if(!v.paused) return; var p = v.play(); v.pause(); if(p) p.catch(function(){}); }
+    function link(e){ return e.target.closest && e.target.closest('a[href]'); }
+    b.addEventListener('click', function(){ calm = false; seen = true; go(); });
+    document.addEventListener('click', function(e){ if(!link(e) && !b.contains(e.target) && !calm) tap(); }, true);
+    document.addEventListener('keydown', function(e){ if(e.key !== 'Escape' && e.key !== 'Tab' && !calm) tap(); }, true);
+    // iPhones send no click for a tap on plain text, so a real tap (not a swipe) is read from touchend too
+    document.addEventListener('touchstart', function(e){ sx = e.changedTouches[0].clientX; sy = e.changedTouches[0].clientY; }, {capture: true, passive: true});
+    document.addEventListener('touchend', function(e){ var c = e.changedTouches[0]; if(Math.abs(c.clientX - sx) > 10 || Math.abs(c.clientY - sy) > 10) return;
+      if(!link(e) && !b.contains(e.target) && !calm) tap(); }, {capture: true, passive: true});
+    document.addEventListener('visibilitychange', function(){ if(document.hidden) v.pause(); else if(!calm) go(); });
+    new IntersectionObserver(function(es){ seen = es[es.length - 1].intersectionRatio >= .35; if(!seen) v.pause(); else if(!calm) go(); }, {threshold: [0, .35, .6]}).observe(v); })();
 
   // rotating headline word
   (function(){
