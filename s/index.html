@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Swing Trading Guide screener</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0B1F3A;color:#fff;font-family:system-ui,sans-serif;text-align:center}a{color:#fff}</style></head>
+<body><p id="m">Opening the screener...</p>
+<script>
+// Short personal web link: /s/?KEY opens the lists inside /screener/ (1 Jan 2027).
+var k = (location.search.match(/^\?(?:k=)?([0-9a-f]{32}|[a-z2-9]{10})(?=&|$)/) || [])[1];
+if (k) location.replace("../screener/?k=" + k + "&go=1");
+else document.getElementById("m").textContent = "This link is not complete. Please open the full link from your message.";
+</script></body></html>
