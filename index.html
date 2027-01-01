@@ -904,9 +904,9 @@ h1 em,h2 em,h3 em,.lead em{font-style:normal}
       var p = document.createElement('p'); p.className = 'sub';
       p.textContent = trial ? (known ? 'This number or email is already registered. Open WhatsApp and press Send from the number you registered first.' : (again_ ? 'You are already registered. ' : 'Last step: ') + (again_ ? 'Open' : 'open') + ' WhatsApp and press Send. Your screener link comes back in that chat.') : 'One last tap: open WhatsApp and press Send on the message. Your PDFs reply in that chat.';
       box.appendChild(p);
-      // Interim click-to-chat: the viewer messages us first, we reply with the PDFs. Generic text only, no personal data in the link.
+      // Interim click-to-chat: the viewer messages us first, we reply with the PDFs. The trial message carries the person's own name, so he can save the contact (his ask, 1 Jan 2027); nothing else personal.
       var go = document.createElement('a'); go.className = 'btn btn-wa'; go.style.cssText = 'display:flex;justify-content:center;margin-bottom:12px;white-space:normal;text-align:center';
-      go.href = 'https://wa.me/' + (trial && C.trialWhatsapp || C.whatsappNumber) + '?text=' + encodeURIComponent((trial ? 'Hi, I registered for the one month screener trial. Please send me my screener link.' + (code ? ' Code: ' + code : '') : 'Hi, please send me the setup PDFs.') + (src && src !== 'direct' ? ' [' + src + ']' : ''));
+      go.href = 'https://wa.me/' + (trial && C.trialWhatsapp || C.whatsappNumber) + '?text=' + encodeURIComponent((trial ? 'Hi, I am ' + name.replace(/\s+/g, ' ').trim().slice(0, 40) + '. I registered for the one month screener trial. Please send me my screener link.' + (code ? ' Code: ' + code : '') : 'Hi, please send me the setup PDFs.') + (src && src !== 'direct' ? ' [' + src + ']' : ''));
       go.target = '_blank'; go.rel = 'noopener'; go.innerHTML = '<svg><use href="#wa"/></svg>' + (trial ? 'Send on WhatsApp to get your screener link' : 'Open WhatsApp to get the PDFs');
       box.appendChild(go);
       document.getElementById('done').classList.add('show');
