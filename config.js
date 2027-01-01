@@ -3,8 +3,6 @@ window.STG_CONFIG = {
   whatsappNumber: "917397133633",            // business number, digits only with country code
   whatsappMessage: "Hi, I came from your page. I want to learn swing trading the structured way.",
   whatsappChannel: "https://whatsapp.com/channel/0029VbE4NV7A89Mjhakz8Y45",                        // paste the WhatsApp Channel invite link here
-  metaPixelId: "2482065458990092",            // Meta dataset "STG Landing" (Events Manager)
-  clarityId: "ze1p6wrgdy",                              // Microsoft Clarity project ID; empty = Clarity off
   marketWidget: "",                   // TradingView free embed (his pick 9 Dec 2026: both): "both", "tape" (ticker tape at the top), "mini" (Sensex mini chart; NSE symbols are denied in free widgets); empty = off. Preview: ?widget=both|tape|mini
   youtube: "https://www.youtube.com/@SwingTradingGuideIN",
   instagram: "https://www.instagram.com/swing_trading._.guide/",
