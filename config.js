@@ -9,6 +9,9 @@ window.STG_CONFIG = {
   youtube: "https://www.youtube.com/@SwingTradingGuideIN",
   instagram: "https://www.instagram.com/swing_trading._.guide/",
   formEndpoint: "https://script.google.com/macros/s/AKfycbzdmoKSrmfVFQouothzSM2_MHpGsePF-bRV5QVdzBMKBb9Zs0Lm5sOqCmyynPLe0ZgwHw/exec",                           // Apps Script web app /exec URL (see apps-script/Code.gs)
+  trialEnds: "2027-01-31",            // one month screener trial sign-up shows until this date (IST); empty = off
+  trialEndpoint: "https://script.google.com/macros/s/AKfycbxkRSULWATLQwxj0GhB_3SXFuANh6-yzJfJs0V6xSLYn2qM8PoILXMppeP_xfqtrLSr/exec",   // writes the trial into the Subscriber CRM (master-script/chart_page/Trial.js); empty = off
+  trialWhatsapp: "",                 // number that receives "send me my link" after sign-up; empty = whatsappNumber
   resources: [                                // shown after sign-up; PDFs hosted in this repo under /pdf; reversal booklet added when built
     { title: "Retracement Setups Booklet", note: "PDF", url: "https://swingtradingguide.github.io/pdf/STG_Retracement_Booklet.pdf" },
     { title: "Break and Retest Setups Booklet", note: "PDF", url: "https://swingtradingguide.github.io/pdf/STG_Break_and_Retest_Booklet.pdf" }
